@@ -367,12 +367,7 @@ export function createRemoteConfigGlobalHook(
         const rc = options.app ? getRemoteConfig(options.app) : getRemoteConfig()
         const template = await rc.getTemplate()
 
-        applyTemplateUpdates(
-          template as unknown as ServerRemoteConfigTemplateBody,
-          entries,
-          clearedKeys,
-          options,
-        )
+        applyTemplateUpdates(template, entries, clearedKeys, options)
 
         const templateToPublish =
           options.validateBeforePublish !== false ? await rc.validateTemplate(template) : template

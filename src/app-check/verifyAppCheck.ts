@@ -5,6 +5,7 @@ import { getAppCheck } from 'firebase-admin/app-check'
 import { headersWithCors } from 'payload'
 
 import '../lib/firebase-admin.js'
+import { readHeader } from '../lib/headers.js'
 
 /**
  * Default HTTP header carrying a Firebase App Check token.
@@ -88,28 +89,6 @@ const isDebugBypassActive = (options?: AppCheckVerifyOptions): boolean => {
   }
   const envVar = options.debugBypassEnvVar || 'FIREBASE_APPCHECK_DEBUG_BYPASS'
   return process.env[envVar] === 'true'
-}
-
-const extractHeader = (
-  headers: Headers | Record<string, string | string[] | undefined> | undefined,
-  headerName: string,
-): null | string => {
-  if (!headers) {
-    return null
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (headers as Headers).get(headerName)
-  }
-  const target = headerName.toLowerCase()
-  for (const [key, value] of Object.entries(headers)) {
-    if (key.toLowerCase() === target) {
-      if (Array.isArray(value)) {
-        return value[0] ?? null
-      }
-      return value ?? null
-    }
-  }
-  return null
 }
 
 const buildErrorHeaders = (req: PayloadRequest): Headers => {
@@ -207,10 +186,7 @@ export function withAppCheck(
   const headerName = options?.headerName || DEFAULT_APP_CHECK_HEADER
 
   return async (req: PayloadRequest): Promise<Response> => {
-    const token = extractHeader(
-      req.headers as Headers | Record<string, string | string[] | undefined> | undefined,
-      headerName,
-    )
+    const token = readHeader(req.headers, headerName) ?? null
     const result = await verifyAppCheckToken(token, options)
 
     if (!result.ok) {

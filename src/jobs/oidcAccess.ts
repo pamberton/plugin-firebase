@@ -4,6 +4,8 @@ import type { PayloadRequest } from 'payload'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { timingSafeEqual } from 'node:crypto'
 
+import { readHeader } from '../lib/headers.js'
+
 export const GOOGLE_JWKS_URI = 'https://www.googleapis.com/oauth2/v3/certs'
 
 export const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
@@ -60,24 +62,6 @@ export type CloudSchedulerAccessRequest =
     }
   | PayloadRequest
 
-function extractAuthorizationHeader(
-  headers: Headers | Record<string, unknown> | undefined,
-): string | undefined {
-  if (!headers) {
-    return undefined
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (headers as Headers).get('authorization') ?? undefined
-  }
-  const record = headers as Record<string, unknown>
-  for (const [key, value] of Object.entries(record)) {
-    if (key.toLowerCase() === 'authorization' && typeof value === 'string') {
-      return value
-    }
-  }
-  return undefined
-}
-
 function timingSafeMatch(actual: string, expected: string): boolean {
   const actualBuf = Buffer.from(actual)
   const expectedBuf = Buffer.from(expected)
@@ -121,7 +105,7 @@ export function createCloudSchedulerAccessHandler(options: CloudSchedulerAccessO
       }
     }
 
-    const authHeader = extractAuthorizationHeader(req?.headers)
+    const authHeader = readHeader(req?.headers, 'authorization')
     if (!authHeader) {
       return false
     }

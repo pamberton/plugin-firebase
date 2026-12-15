@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import type {
   CollectionAfterDeleteHook,
   CollectionBeforeChangeHook,
@@ -24,6 +23,7 @@ const logWarn = (req: PayloadRequest | undefined, message: string, err: unknown)
   if (req?.payload?.logger?.warn) {
     req.payload.logger.warn(formatted)
   } else {
+    // eslint-disable-next-line no-console
     console.warn(formatted)
   }
 }

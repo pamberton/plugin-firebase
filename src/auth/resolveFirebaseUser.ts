@@ -30,6 +30,21 @@ export type ResolvedFirebaseUserResult =
       user: { [key: string]: unknown; email: string; id: number | string }
     }
 
+type ResolvedUserRecord = {
+  [key: string]: unknown
+  email: string
+  firebaseUID?: null | string
+  id: number | string
+  lockUntil?: unknown
+}
+
+const toResolvedUserRecord = (doc: unknown): ResolvedUserRecord => {
+  if (!doc || typeof doc !== 'object') {
+    throw new Error('Expected Payload user document object.')
+  }
+  return doc as ResolvedUserRecord
+}
+
 export const isUserLocked = (lockUntil: unknown): boolean => {
   if (!lockUntil) {
     return false
@@ -78,12 +93,7 @@ export const resolveFirebaseUser = async ({
   })
 
   if (usersByUid?.[0]) {
-    const foundUser = usersByUid[0] as unknown as {
-      [key: string]: unknown
-      email: string
-      id: number | string
-      lockUntil?: unknown
-    }
+    const foundUser = toResolvedUserRecord(usersByUid[0])
     if (isUserLocked(foundUser.lockUntil)) {
       return {
         reason: 'user_locked',
@@ -128,13 +138,7 @@ export const resolveFirebaseUser = async ({
     })
 
     if (usersByEmail?.[0]) {
-      const matchedUser = usersByEmail[0] as unknown as {
-        [key: string]: unknown
-        email: string
-        firebaseUID?: null | string
-        id: number | string
-        lockUntil?: unknown
-      }
+      const matchedUser = toResolvedUserRecord(usersByEmail[0])
 
       if (matchedUser.firebaseUID && matchedUser.firebaseUID !== decodedToken.uid) {
         return {
@@ -166,11 +170,7 @@ export const resolveFirebaseUser = async ({
 
       return {
         status: 'authenticated',
-        user: updatedUser as unknown as {
-          [key: string]: unknown
-          email: string
-          id: number | string
-        },
+        user: toResolvedUserRecord(updatedUser),
       }
     }
   }
@@ -215,6 +215,6 @@ export const resolveFirebaseUser = async ({
 
   return {
     status: 'authenticated',
-    user: newUser as unknown as { [key: string]: unknown; email: string; id: number | string },
+    user: toResolvedUserRecord(newUser),
   }
 }

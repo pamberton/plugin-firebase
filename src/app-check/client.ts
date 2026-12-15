@@ -54,10 +54,10 @@ export function initFirebaseAppCheck(options: InitAppCheckOptions = {}): AppChec
   }
 
   if (options.debugToken !== undefined) {
-    const globalScope = (typeof self !== 'undefined' ? self : window) as unknown as {
-      FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string
-    }
-    globalScope.FIREBASE_APPCHECK_DEBUG_TOKEN = options.debugToken
+    const globalScope = typeof self !== 'undefined' ? self : window
+    Object.assign(globalScope, {
+      FIREBASE_APPCHECK_DEBUG_TOKEN: options.debugToken,
+    })
   }
 
   let selectedProvider = options.customProvider

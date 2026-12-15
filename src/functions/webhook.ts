@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import path from 'node:path'
 
 import { enqueueFirebaseTask } from '../jobs/cloudTasks.js'
+import { readHeader } from '../lib/headers.js'
 
 export const MEDIA_WEBHOOK_SIGNATURE_HEADER = 'x-firebase-signature'
 export const MEDIA_WEBHOOK_TIMESTAMP_HEADER = 'x-firebase-timestamp'
@@ -229,21 +230,9 @@ export async function postSignedMediaWebhook(
   return response
 }
 
-function readWebhookHeader(
-  headers: Headers | Record<string, unknown> | undefined,
-  headerName: string,
-): string | undefined {
-  if (!headers) {
-    return undefined
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (headers as Headers).get(headerName) ?? undefined
-  }
-  const lower = headerName.toLowerCase()
-  for (const [key, value] of Object.entries(headers as Record<string, unknown>)) {
-    if (key.toLowerCase() === lower && typeof value === 'string') {
-      return value
-    }
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return value as Record<string, unknown>
   }
   return undefined
 }
@@ -286,8 +275,8 @@ export function createMediaCallbackEndpoint(
     }
 
     const rawBody = await readRawRequestBody(req)
-    const signature = readWebhookHeader(req.headers, signatureHeader) ?? ''
-    const timestamp = readWebhookHeader(req.headers, timestampHeader)
+    const signature = readHeader(req.headers, signatureHeader) ?? ''
+    const timestamp = readHeader(req.headers, timestampHeader)
 
     if (maxTimestampAgeSeconds > 0 && !timestamp) {
       return Response.json({ error: 'Missing webhook timestamp.' }, { status: 401 })
@@ -329,7 +318,7 @@ export function createMediaCallbackEndpoint(
         disableErrors: true,
         overrideAccess: true,
       })
-      matchedDoc = found as unknown as Record<string, unknown> | undefined
+      matchedDoc = asRecord(found)
     } else if (parsedPayload.filename || parsedPayload.originalName) {
       const lookupFilename =
         parsedPayload.filename ?? path.posix.basename(parsedPayload.originalName!)
@@ -350,7 +339,9 @@ export function createMediaCallbackEndpoint(
           overrideAccess: true,
           where: prefixWhere,
         })
-        docs = (prefixResult.docs as unknown as Record<string, unknown>[]) ?? []
+        docs = (prefixResult.docs ?? [])
+          .map(asRecord)
+          .filter((doc): doc is Record<string, unknown> => doc !== undefined)
       }
 
       if (docs.length === 0 && parsedPayload.prefix === undefined) {
@@ -364,7 +355,9 @@ export function createMediaCallbackEndpoint(
             },
           },
         })
-        docs = (fallbackResult.docs as unknown as Record<string, unknown>[]) ?? []
+        docs = (fallbackResult.docs ?? [])
+          .map(asRecord)
+          .filter((doc): doc is Record<string, unknown> => doc !== undefined)
       }
 
       if (docs.length > 1) {

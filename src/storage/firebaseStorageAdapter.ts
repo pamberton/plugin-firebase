@@ -15,6 +15,7 @@ import { Readable } from 'node:stream'
 
 import '../lib/firebase-admin.js'
 import { resolveFirebaseEnv } from '../apphosting/env.js'
+import { readHeader } from '../lib/headers.js'
 
 export interface FirebaseStorageAdapterOptions {
   /**
@@ -152,26 +153,6 @@ function buildEmulatorDownloadUrl(bucketName: string, key: string): null | strin
   }
   const baseUrl = emulatorHost.startsWith('http') ? emulatorHost : `http://${emulatorHost}`
   return `${baseUrl.replace(/\/$/, '')}/v0/b/${encodeURIComponent(bucketName)}/o/${encodeURIComponent(key)}?alt=media`
-}
-
-function readHeader(
-  headers: Headers | Record<string, unknown> | undefined,
-  name: string,
-): string | undefined {
-  if (!headers) {
-    return undefined
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (headers as Headers).get(name) ?? undefined
-  }
-  const record = headers as Record<string, unknown>
-  const lower = name.toLowerCase()
-  for (const [key, value] of Object.entries(record)) {
-    if (key.toLowerCase() === lower && typeof value === 'string') {
-      return value
-    }
-  }
-  return undefined
 }
 
 function isNotFoundError(err: unknown): boolean {

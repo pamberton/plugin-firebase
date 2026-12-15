@@ -9,6 +9,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { jwtVerify } from 'jose'
 
 import '../lib/firebase-admin.js'
+import { readHeader } from '../lib/headers.js'
 import {
   type DecodedFirebaseToken,
   isUserLocked,
@@ -32,34 +33,6 @@ const parseCookies = (cookieHeader: null | string): Record<string, string> => {
     }
   })
   return cookies
-}
-
-const getHeader = (
-  headers: Headers | null | Record<string, string | string[] | undefined> | undefined,
-  name: string,
-): null | string => {
-  if (!headers) {
-    return null
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (
-      (headers as Headers).get(name) ||
-      (headers as Headers).get(name.toLowerCase()) ||
-      (headers as Headers).get(name.toUpperCase()) ||
-      null
-    )
-  }
-  if (typeof headers === 'object') {
-    const lowerName = name.toLowerCase()
-    const headerObj = headers as Record<string, string | string[] | undefined>
-    for (const key of Object.keys(headerObj)) {
-      if (key.toLowerCase() === lowerName) {
-        const val = headerObj[key]
-        return Array.isArray(val) ? val.join('; ') : val ? String(val) : null
-      }
-    }
-  }
-  return null
 }
 
 export type FirebaseStrategyOptions = {
@@ -101,7 +74,7 @@ export const createFirebaseStrategy = (
       req,
     }: { req?: PayloadRequest } & AuthStrategyFunctionArgs): Promise<AuthStrategyResult> => {
       try {
-        const authHeader = getHeader(headers, 'authorization')
+        const authHeader = readHeader(headers, 'authorization', { joinArrayWith: '; ' }) ?? null
         let decodedToken: DecodedFirebaseToken | null = null
 
         // 1. Try Firebase Auth token from Authorization header if present
@@ -154,7 +127,7 @@ export const createFirebaseStrategy = (
         const cookieName = `${cookiePrefix}-token`
 
         if (!payloadToken) {
-          const rawCookieHeader = getHeader(headers, 'cookie')
+          const rawCookieHeader = readHeader(headers, 'cookie', { joinArrayWith: '; ' }) ?? null
           const cookies = parseCookies(rawCookieHeader)
           payloadToken = cookies[cookieName] || null
         }
@@ -235,8 +208,11 @@ export const createFirebaseStrategy = (
             // Invalid or expired token
           }
         }
-      } catch {
-        // Authentication error
+      } catch (error: unknown) {
+        payload?.logger?.warn({
+          err: error,
+          msg: '[@pamberton/plugin-firebase] Unexpected error during Firebase auth strategy execution',
+        })
       }
 
       return { user: null }

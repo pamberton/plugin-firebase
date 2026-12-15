@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import type { CollectionConfig, Endpoint, Field, GlobalConfig, Plugin, TaskConfig } from 'payload'
 
 import { definePlugin } from 'payload'
@@ -260,6 +259,7 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
       (collection: CollectionConfig) => collection.slug === userSlug,
     )
     if (!hasUserCollection) {
+      // eslint-disable-next-line no-console
       console.warn(
         `[@pamberton/plugin-firebase] Collection with slug '${userSlug}' not found in Payload config. Firebase auth strategies and hooks will not be attached.`,
       )

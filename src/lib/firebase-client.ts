@@ -52,15 +52,9 @@ if (typeof window !== 'undefined') {
       ? '127.0.0.1:9099'
       : undefined)
 
-  const authWithState = auth as unknown as { _emulatorConnected?: boolean }
-  if (emulatorHost && !authWithState._emulatorConnected) {
-    try {
-      const emulatorUrl = emulatorHost.startsWith('http') ? emulatorHost : `http://${emulatorHost}`
-      connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true })
-      authWithState._emulatorConnected = true
-    } catch {
-      // Ignore if emulator is already connected
-    }
+  if (emulatorHost && !auth.emulatorConfig) {
+    const emulatorUrl = emulatorHost.startsWith('http') ? emulatorHost : `http://${emulatorHost}`
+    connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true })
   }
 }
 
