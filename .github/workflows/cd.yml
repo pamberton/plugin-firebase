@@ -1,0 +1,108 @@
+name: CD & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (build and validate without publishing to registry)'
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: cd-release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Build & Validate Tarball
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Clean & Build Library
+        run: |
+          pnpm clean
+          pnpm build:lib
+
+      - name: Inspect Package Tarball
+        run: pnpm pack --dry-run
+
+  publish-npm:
+    name: Publish to npmjs.org
+    needs: validate
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment:
+      name: npm-release
+      url: https://www.npmjs.com/package/@pamberton/plugin-firebase
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Clean & Build Library
+        run: |
+          pnpm clean
+          pnpm build:lib
+
+      - name: Publish to npmjs.org (OIDC Trusted Publishing)
+        run: npm publish --access public --provenance --ignore-scripts
+
+  publish-github-packages:
+    name: Mirror to GitHub Packages
+    needs: publish-npm
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Clean & Build Library
+        run: |
+          pnpm clean
+          pnpm build:lib
+
+      - name: Configure GitHub Packages Auth
+        run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
+
+      - name: Publish to GitHub Packages
+        run: npm publish --registry=https://npm.pkg.github.com --access public --ignore-scripts
+
+  github-release:
+    name: Create GitHub Release
+    needs: [publish-npm, publish-github-packages]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true

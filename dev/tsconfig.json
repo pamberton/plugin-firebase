@@ -1,0 +1,79 @@
+{
+  "extends": "../tsconfig.base.json",
+  "exclude": [
+    "node_modules",
+    "functions",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ],
+  "include": [
+    "**/*.js",
+    "**/*.jsx",
+    "**/*.mjs",
+    "**/*.cjs",
+    "**/*.ts",
+    "**/*.tsx",
+    "next.config.mjs",
+    ".next/types/**/*.ts"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@payload-config": [
+        "./payload.config.ts"
+      ],
+      "@pamberton/plugin-firebase": [
+        "../dist/index"
+      ],
+      "@pamberton/plugin-firebase/client": [
+        "../dist/exports/client"
+      ],
+      "@pamberton/plugin-firebase/rsc": [
+        "../dist/exports/rsc"
+      ],
+      "@pamberton/plugin-firebase/types": [
+        "../dist/exports/types"
+      ],
+      "@pamberton/plugin-firebase/db": [
+        "../dist/db/index"
+      ],
+      "@pamberton/plugin-firebase/db/mongodb": [
+        "../dist/db/withFirebaseDb"
+      ],
+      "@pamberton/plugin-firebase/db/postgres": [
+        "../dist/db/withFirebasePostgresDb"
+      ],
+      "@pamberton/plugin-firebase/logging": [
+        "../dist/logging/index"
+      ],
+      "@pamberton/plugin-firebase/storage": [
+        "../dist/storage/index"
+      ],
+      "@pamberton/plugin-firebase/app-check": [
+        "../dist/app-check/index"
+      ],
+      "@pamberton/plugin-firebase/app-check/client": [
+        "../dist/app-check/client"
+      ],
+      "@pamberton/plugin-firebase/apphosting": [
+        "../dist/apphosting/index"
+      ],
+      "@pamberton/plugin-firebase/jobs": [
+        "../dist/jobs/index"
+      ],
+      "@pamberton/plugin-firebase/functions": [
+        "../dist/functions/index"
+      ],
+      "@pamberton/plugin-firebase/remote-config": [
+        "../dist/remote-config/index"
+      ],
+      "@pamberton/plugin-firebase/messaging": [
+        "../dist/messaging/index"
+      ],
+      "@pamberton/plugin-firebase/firestore": [
+        "../dist/firestore/index"
+      ]
+    },
+    "noEmit": true,
+    "emitDeclarationOnly": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "__APP_NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build && plugin-firebase prune:apphosting",
+    "dev": "next dev",
+    "generate:importmap": "payload generate:importmap",
+    "generate:types": "payload generate:types",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pamberton/plugin-firebase": "^2.0.0",
+    "__DB_PACKAGE__": "^3.94.2",
+    "@payloadcms/next": "^3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.94.2",
+    "@payloadcms/richtext-lexical": "^3.94.2",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "graphql": "^17.1.0",
+    "next": "^16.4.6",
+    "payload": "^3.94.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": ">=0.33.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

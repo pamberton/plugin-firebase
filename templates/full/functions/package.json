@@ -1,0 +1,24 @@
+{
+  "name": "__APP_NAME__-functions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "gcp-build": "",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pamberton/plugin-firebase": "^2.0.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "sharp": ">=0.33.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

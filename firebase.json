@@ -1,0 +1,79 @@
+{
+  "apphosting": [
+    {
+      "backendId": "plugin-firebase",
+      "rootDir": "/",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".next",
+        "dev/.next",
+        ".pnpm-store",
+        "playwright-report",
+        "test-results",
+        "coverage",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "dev/functions",
+        "templates",
+        "skills",
+        "tmp"
+      ]
+    }
+  ],
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "PayloadCMS",
+        "supportEmail": "support@example.com"
+      }
+    }
+  },
+  "firestore": {
+    "rules": "templates/full/firestore.rules",
+    "indexes": "templates/full/firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "dev/functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
+  "storage": {
+    "rules": "templates/full/storage.rules"
+  },
+  "emulators": {
+    "apphosting": {
+      "port": 5002,
+      "rootDirectory": "./",
+      "startCommand": "pnpm run dev"
+    },
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "functions": {
+      "port": 5001
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true
+    },
+    "singleProjectMode": true
+  }
+}

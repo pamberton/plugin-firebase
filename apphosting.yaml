@@ -1,0 +1,87 @@
+# Settings for Backend (on Cloud Run)
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+# Client SDK config (NEXT_PUBLIC_FIREBASE_*) is automatically hydrated from
+# Firebase App Hosting's injected FIREBASE_WEBAPP_CONFIG via withFirebaseAppHosting(),
+# which also disables throwaway Turbopack FS build caches and duplicate tsc during Cloud Build.
+runConfig:
+  minInstances: 0
+
+env:
+  # 1. SCRAM connection string for Cloud Build static site pre-rendering
+  - variable: DATABASE_URL
+    secret: DATABASE_URL
+    availability:
+      - BUILD
+
+  # 2. Keyless IAM OIDC connection string for Cloud Run runtime
+  - variable: DATABASE_URL_OIDC
+    secret: DATABASE_URL_OIDC
+    availability:
+      - RUNTIME
+
+  # 3. Payload & Plugin Secrets
+  - variable: PAYLOAD_SECRET
+    secret: PAYLOAD_SECRET
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: FIREBASE_MEDIA_WEBHOOK_SECRET
+    secret: FIREBASE_MEDIA_WEBHOOK_SECRET
+    availability:
+      - RUNTIME
+
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+    availability:
+      - RUNTIME
+
+  # 4. Firebase Admin & Plugin Configuration
+  - variable: FIREBASE_PROJECT_ID
+    value: your-firebase-project-id
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: FIREBASE_STORAGE_BUCKET
+    value: your-firebase-project-id.firebasestorage.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: SERVER_URL
+    value: https://your-backend--your-firebase-project-id.your-region.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: FIREBASE_ALLOW_SSO_SIGNUP
+    value: "true"
+  - variable: FIREBASE_CUSTOM_CLAIMS_ENABLED
+    value: "true"
+  - variable: FIREBASE_CUSTOM_CLAIMS_FIELDS
+    value: role
+  - variable: FIREBASE_CUSTOM_CLAIMS_REVOKE_ON_CHANGE
+    value: "true"
+  - variable: FIREBASE_DEVICE_TOKENS_ENABLED
+    value: "true"
+  - variable: FIREBASE_MEDIA_CALLBACK_ENABLED
+    value: "true"
+  - variable: FIREBASE_MEDIA_CALLBACK_COLLECTIONS
+    value: media
+  - variable: FIREBASE_FIRESTORE_PROJECTIONS
+    value: posts
+  - variable: FIREBASE_FIRESTORE_PROJECTIONS_PUBLISHED_ONLY
+    value: "true"
+  - variable: FIREBASE_VECTOR_SYNC_ENABLED
+    value: "true"
+  - variable: FIREBASE_REMOTE_CONFIG_GLOBALS
+    value: site-settings
+  - variable: FIREBASE_REMOTE_CONFIG_TEMPLATE_TYPE
+    value: server
+  - variable: FIREBASE_CLOUD_TASK_QUEUE
+    value: locations/asia-southeast1/functions/processHeavyJob
+  - variable: FIREBASE_JOBS_OIDC_AUDIENCE
+    value: https://your-backend--your-firebase-project-id.your-region.hosted.app
+  - variable: FIREBASE_JOBS_ALLOWED_SERVICE_ACCOUNTS
+    value: firebase-app-hosting-compute@your-firebase-project-id.iam.gserviceaccount.com

@@ -1,0 +1,193 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/dependabot.yml'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/dependabot.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Run ESLint
+        run: pnpm lint
+
+  test-unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Run Unit Tests
+        run: pnpm test
+
+  test-integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        command: mongod --replSet rs0 --bind_ip_all
+        options: >-
+          --health-cmd "mongosh --eval 'try { rs.status().ok } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"127.0.0.1:27017\"}]}).ok }' || exit 1"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build plugin library
+        run: pnpm build:lib
+
+      - name: Run Integration Tests
+        run: pnpm test:int
+        env:
+          DATABASE_URL: mongodb://127.0.0.1:27017/payload-test?replicaSet=rs0&directConnection=true
+
+  test-e2e:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        command: mongod --replSet rs0 --bind_ip_all
+        options: >-
+          --health-cmd "mongosh --eval 'try { rs.status().ok } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"127.0.0.1:27017\"}]}).ok }' || exit 1"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build plugin library
+        run: pnpm build:lib
+
+      - name: Install Playwright Chromium & dependencies
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E Tests
+        run: pnpm test:e2e
+        env:
+          CI: true
+          DATABASE_URL: mongodb://127.0.0.1:27017/payload-test?replicaSet=rs0&directConnection=true
+          PAYLOAD_SECRET: test-secret_key
+
+      - name: Upload Playwright Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  build-lib:
+    name: Build Library
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build Plugin Package
+        run: pnpm build:lib
+
+  build-app:
+    name: Build App Harness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build plugin library
+        run: pnpm build:lib
+
+      - name: Build Next.js Dev Harness
+        run: pnpm build:app
+
+  smoke-cli:
+    name: CLI Template Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build Plugin Package
+        run: pnpm build:lib
+
+      - name: Smoke Test CLI Commands & Templates
+        run: |
+          node dist/cli/index.js templates
+          node dist/cli/index.js create /tmp/smoke-full --template full --db mongodb --project demo-ci --region asia-southeast1
+          node dist/cli/index.js create /tmp/smoke-minimal --template minimal --db postgres --project demo-ci
+          node dist/cli/index.js generate:apphosting --out /tmp/smoke-apphosting.yaml --project demo-ci --features auth,storage,jobs --turborepo
+          node dist/cli/index.js prune:apphosting --dir /tmp/smoke-full --dry-run
+
+  ci-gate:
+    name: CI Gate
+    needs: [lint, test-unit, test-integration, test-e2e, build-lib, build-app, smoke-cli]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify All CI Checks Passed
+        run: |
+          if [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.test-unit.result }}" != "success" ] || \
+             [ "${{ needs.test-integration.result }}" != "success" ] || \
+             [ "${{ needs.test-e2e.result }}" != "success" ] || \
+             [ "${{ needs.build-lib.result }}" != "success" ] || \
+             [ "${{ needs.build-app.result }}" != "success" ] || \
+             [ "${{ needs.smoke-cli.result }}" != "success" ]; then
+            echo "One or more CI checks failed."
+            exit 1
+          fi
+          echo "All CI checks passed successfully."
