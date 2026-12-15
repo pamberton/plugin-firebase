@@ -1,6 +1,6 @@
 {
   "name": "@pamberton/plugin-firebase",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Payload CMS 3.x plugin for Firebase Auth, Custom Claims RBAC, Cloud Storage, App Check, App Hosting, Cloud Tasks/Scheduler, Gen 2 Functions, Remote Config, FCM, Firestore CQRS/Vector RAG, and Cloud SQL",
   "license": "MIT",
   "author": "Pamberton",
@@ -24,7 +24,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/pamberton/plugin-firebase.git"
+    "url": "git+https://github.com/pamberton/plugin-firebase.git"
   },
   "bugs": {
     "url": "https://github.com/pamberton/plugin-firebase/issues"
@@ -121,7 +121,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "plugin-firebase": "./dist/cli/index.js"
+    "plugin-firebase": "dist/cli/index.js"
   },
   "files": [
     "dist",

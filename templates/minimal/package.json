@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@pamberton/plugin-firebase": "^2.0.1",
+    "@pamberton/plugin-firebase": "^2.0.2",
     "__DB_PACKAGE__": "^3.96.0",
     "@payloadcms/next": "^3.96.0",
     "@payloadcms/plugin-cloud-storage": "^3.96.0",
