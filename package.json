@@ -1,6 +1,6 @@
 {
   "name": "@pamberton/plugin-firebase",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Payload CMS 3.x plugin for Firebase Auth, Custom Claims RBAC, Cloud Storage, App Check, App Hosting, Cloud Tasks/Scheduler, Gen 2 Functions, Remote Config, FCM, Firestore CQRS/Vector RAG, and Cloud SQL",
   "license": "MIT",
   "author": "Pamberton",
