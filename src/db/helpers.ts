@@ -5,7 +5,11 @@ export type DatabasePhase = 'BUILD' | 'LOCAL_DEV' | 'RUNTIME'
  * Returns true if DATABASE_URL_OIDC, DATABASE_URL_BUILD, or a non-localhost DATABASE_URL/URI is present.
  */
 export function hasLiveDatabaseConfig(): boolean {
-  if (process.env.DATABASE_URL_OIDC || process.env.DATABASE_URI_OIDC || process.env.DATABASE_URL_BUILD) {
+  if (
+    process.env.DATABASE_URL_OIDC ||
+    process.env.DATABASE_URI_OIDC ||
+    process.env.DATABASE_URL_BUILD
+  ) {
     return true
   }
   const url = process.env.DATABASE_URL || process.env.DATABASE_URI

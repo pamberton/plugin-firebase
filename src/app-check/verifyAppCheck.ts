@@ -257,11 +257,17 @@ export function createAppCheckMiddleware(
 
     const pathname = new URL(request.url, 'http://localhost').pathname
 
-    if (excludePaths?.length && excludePaths.some((pattern) => matchesPathPattern(pathname, pattern))) {
+    if (
+      excludePaths?.length &&
+      excludePaths.some((pattern) => matchesPathPattern(pathname, pattern))
+    ) {
       return null
     }
 
-    if (includePaths?.length && !includePaths.some((pattern) => matchesPathPattern(pathname, pattern))) {
+    if (
+      includePaths?.length &&
+      !includePaths.some((pattern) => matchesPathPattern(pathname, pattern))
+    ) {
       return null
     }
 

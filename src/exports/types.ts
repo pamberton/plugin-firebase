@@ -1,6 +1,4 @@
-export type {
-  InitAppCheckOptions,
-} from '../app-check/client.js'
+export type { InitAppCheckOptions } from '../app-check/client.js'
 export type {
   AppCheckMiddlewareOptions,
   AppCheckVerifyOptions,

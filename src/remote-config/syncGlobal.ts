@@ -172,7 +172,10 @@ function buildMappedParameters(
 interface ServerRemoteConfigTemplateBody {
   conditions?: unknown[]
   etag?: string
-  parameterGroups?: Record<string, { description?: string; parameters?: Record<string, RemoteConfigParameter> }>
+  parameterGroups?: Record<
+    string,
+    { description?: string; parameters?: Record<string, RemoteConfigParameter> }
+  >
   parameters?: Record<string, RemoteConfigParameter>
   version?: unknown
 }

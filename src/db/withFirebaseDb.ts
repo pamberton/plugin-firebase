@@ -35,7 +35,10 @@ export interface FirebaseDbOptions {
  * Automatically resolves Database phase (Runtime, Cloud Build, or Local Dev) and applies
  * Firestore compatibility options when connecting to Firestore / DocumentDB endpoints.
  */
-export function withFirebaseDb(adapterOptions: FirebaseDbOptions = {}, options: FirebaseDbOptions = {}) {
+export function withFirebaseDb(
+  adapterOptions: FirebaseDbOptions = {},
+  options: FirebaseDbOptions = {},
+) {
   const dbUrl =
     (typeof adapterOptions.url === 'string' ? adapterOptions.url : undefined) ||
     getDatabaseUrl(options.defaultUrl || adapterOptions.defaultUrl)

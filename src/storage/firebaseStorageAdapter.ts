@@ -80,7 +80,8 @@ export interface FirebaseStorageAdapterOptions {
 }
 
 export interface FirebaseStoragePluginOptions
-  extends FirebaseStorageAdapterOptions,
+  extends
+    FirebaseStorageAdapterOptions,
     Pick<PluginOptions, 'alwaysInsertFields' | 'enabled' | 'useCompositePrefixes'> {
   /**
    * Upload collections enabled for Firebase Storage.
@@ -200,9 +201,7 @@ function matchesIfNoneMatch(ifNoneMatch: string, etag: string): boolean {
     return true
   }
   const target = stripEtagQuotesAndWeak(etag)
-  return trimmed
-    .split(',')
-    .some((candidate) => stripEtagQuotesAndWeak(candidate) === target)
+  return trimmed.split(',').some((candidate) => stripEtagQuotesAndWeak(candidate) === target)
 }
 
 /**
@@ -225,11 +224,10 @@ export async function getSignedUploadUrl(options: SignedUploadUrlOptions): Promi
 /**
  * Creates a `@payloadcms/plugin-cloud-storage` adapter backed by Firebase Admin Cloud Storage.
  */
-export function createFirebaseStorageAdapter(
-  options: FirebaseStorageAdapterOptions = {},
-): Adapter {
+export function createFirebaseStorageAdapter(options: FirebaseStorageAdapterOptions = {}): Adapter {
   const envAcl =
-    process.env.FIREBASE_STORAGE_ACL === 'publicRead' || process.env.FIREBASE_STORAGE_ACL === 'private'
+    process.env.FIREBASE_STORAGE_ACL === 'publicRead' ||
+    process.env.FIREBASE_STORAGE_ACL === 'private'
       ? process.env.FIREBASE_STORAGE_ACL
       : undefined
   const acl = options.acl ?? envAcl ?? 'private'
@@ -446,13 +444,8 @@ export function createFirebaseStorageAdapter(
  * Payload plugin that configures `@payloadcms/plugin-cloud-storage` with the Firebase Storage adapter.
  */
 export function firebaseStorage(options: FirebaseStoragePluginOptions): Plugin {
-  const {
-    alwaysInsertFields,
-    collections,
-    enabled,
-    useCompositePrefixes,
-    ...adapterOptions
-  } = options
+  const { alwaysInsertFields, collections, enabled, useCompositePrefixes, ...adapterOptions } =
+    options
 
   const adapter = createFirebaseStorageAdapter(adapterOptions)
   const mappedCollections: PluginOptions['collections'] = {}

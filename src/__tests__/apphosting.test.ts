@@ -227,7 +227,11 @@ env:
     const parsedMongo = parseAppHostingYaml(mongoYaml)
     expect(parsedMongo.env).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ availability: ['BUILD'], secret: 'DATABASE_URL', variable: 'DATABASE_URL' }),
+        expect.objectContaining({
+          availability: ['BUILD'],
+          secret: 'DATABASE_URL',
+          variable: 'DATABASE_URL',
+        }),
         expect.objectContaining({
           availability: ['RUNTIME'],
           secret: 'DATABASE_URL_OIDC',
@@ -235,9 +239,15 @@ env:
         }),
         expect.objectContaining({ value: 'test-proj', variable: 'FIREBASE_PROJECT_ID' }),
         expect.objectContaining({ value: 'true', variable: 'FIREBASE_APP_CHECK_ENABLED' }),
-        expect.objectContaining({ value: 'google,github', variable: 'NEXT_PUBLIC_FIREBASE_SSO_PROVIDERS' }),
+        expect.objectContaining({
+          value: 'google,github',
+          variable: 'NEXT_PUBLIC_FIREBASE_SSO_PROVIDERS',
+        }),
         expect.objectContaining({ value: 'posts', variable: 'FIREBASE_FIRESTORE_PROJECTIONS' }),
-        expect.objectContaining({ value: 'site-settings', variable: 'FIREBASE_REMOTE_CONFIG_GLOBALS' }),
+        expect.objectContaining({
+          value: 'site-settings',
+          variable: 'FIREBASE_REMOTE_CONFIG_GLOBALS',
+        }),
       ]),
     )
 
@@ -514,7 +524,11 @@ env:
     writeFileSync(path.join(singleDir, 'apphosting.yaml'), 'runConfig:\n  minInstances: 0\n')
 
     // dryRun leaves everything intact
-    const dryRes = pruneAppHostingBuild({ dryRun: true, env: fullMarkers, workspaceRoot: singleDir })
+    const dryRes = pruneAppHostingBuild({
+      dryRun: true,
+      env: fullMarkers,
+      workspaceRoot: singleDir,
+    })
     expect(dryRes.skipped).toBe(false)
     expect(dryRes.pruned).toEqual([
       '.next/cache',

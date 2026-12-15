@@ -21,11 +21,13 @@ import { devUser } from './helpers/credentials.js'
 
 vi.mock('firebase-admin/auth', () => ({
   getAuth: () => ({
-    createUser: vi.fn(async (params: { displayName?: string; email: string; firebaseUID?: string }) => ({
-      displayName: params.displayName,
-      email: params.email,
-      uid: params.firebaseUID || `mock-created-uid-${Math.random().toString(36).slice(2, 9)}`,
-    })),
+    createUser: vi.fn(
+      async (params: { displayName?: string; email: string; firebaseUID?: string }) => ({
+        displayName: params.displayName,
+        email: params.email,
+        uid: params.firebaseUID || `mock-created-uid-${Math.random().toString(36).slice(2, 9)}`,
+      }),
+    ),
     deleteUser: vi.fn(async () => ({})),
     getUserByEmail: vi.fn(async () => {
       const err = new Error('User not found') as Error & { code: string }
@@ -64,7 +66,10 @@ vi.mock('firebase-admin/auth', () => ({
 }))
 
 let payload: Payload
-const firebaseStrategy = createFirebaseStrategy({ allowSSOSignup: false, usersCollectionSlug: 'users' })
+const firebaseStrategy = createFirebaseStrategy({
+  allowSSOSignup: false,
+  usersCollectionSlug: 'users',
+})
 
 beforeAll(async () => {
   payload = await getPayload({ config })
@@ -86,16 +91,24 @@ describe('Firebase Plugin Configuration & Schema', () => {
     )
     expect(firebaseUidField).toBeDefined()
     expect((firebaseUidField as { unique?: boolean }).unique).toBe(true)
-    expect((firebaseUidField as { admin?: { position?: string; readOnly?: boolean } }).admin?.position).toBe('sidebar')
-    expect((firebaseUidField as { admin?: { position?: string; readOnly?: boolean } }).admin?.readOnly).toBe(true)
-    const access = (firebaseUidField as { access?: { create?: () => boolean; update?: () => boolean } }).access
+    expect(
+      (firebaseUidField as { admin?: { position?: string; readOnly?: boolean } }).admin?.position,
+    ).toBe('sidebar')
+    expect(
+      (firebaseUidField as { admin?: { position?: string; readOnly?: boolean } }).admin?.readOnly,
+    ).toBe(true)
+    const access = (
+      firebaseUidField as { access?: { create?: () => boolean; update?: () => boolean } }
+    ).access
     expect(access?.create?.()).toBe(false)
     expect(access?.update?.()).toBe(false)
   })
 
   test('plugin registers firebase auth strategy on users collection', () => {
     const userCollection = payload.collections['users']
-    const strategies = (userCollection.config.auth as { strategies?: { name?: string; authenticate?: unknown }[] })?.strategies || []
+    const strategies =
+      (userCollection.config.auth as { strategies?: { name?: string; authenticate?: unknown }[] })
+        ?.strategies || []
     const firebaseStrat = strategies.find((s) => s.name === 'firebase')
     expect(firebaseStrat).toBeDefined()
     expect(typeof firebaseStrat?.authenticate).toBe('function')
@@ -104,7 +117,9 @@ describe('Firebase Plugin Configuration & Schema', () => {
   test('plugin registers beforeLogin SSO component in admin config', () => {
     const beforeLoginComponents = (payload.config.admin?.components?.beforeLogin as string[]) || []
     expect(
-      beforeLoginComponents.some((comp: string) => comp.includes('@pamberton/plugin-firebase/client#BeforeLogin')),
+      beforeLoginComponents.some((comp: string) =>
+        comp.includes('@pamberton/plugin-firebase/client#BeforeLogin'),
+      ),
     ).toBe(true)
   })
 
@@ -289,7 +304,10 @@ describe('Firebase Login API Route Handler', () => {
     expect(json.error).toBe('Email address is not verified.')
 
     const strategyHeaders = new Headers({ authorization: 'Bearer unverified-email-token' })
-    const strategyResult = await firebaseStrategy.authenticate({ headers: strategyHeaders, payload })
+    const strategyResult = await firebaseStrategy.authenticate({
+      headers: strategyHeaders,
+      payload,
+    })
     expect(strategyResult.user).toBeNull()
   })
 })
@@ -322,7 +340,10 @@ describe('Full Feature Suite Integration', () => {
     const loginEp = Array.isArray(userEndpoints)
       ? userEndpoints.find((e) => e.path === '/firebase-login')
       : undefined
-    const denied = await loginEp!.handler({ headers: new Headers(), payload } as unknown as PayloadRequest)
+    const denied = await loginEp!.handler({
+      headers: new Headers(),
+      payload,
+    } as unknown as PayloadRequest)
     expect(denied.status).toBe(401)
   })
 

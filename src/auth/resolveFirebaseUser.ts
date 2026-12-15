@@ -166,7 +166,11 @@ export const resolveFirebaseUser = async ({
 
       return {
         status: 'authenticated',
-        user: updatedUser as unknown as { [key: string]: unknown; email: string; id: number | string },
+        user: updatedUser as unknown as {
+          [key: string]: unknown
+          email: string
+          id: number | string
+        },
       }
     }
   }

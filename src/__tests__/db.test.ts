@@ -47,8 +47,10 @@ describe('Database Configuration Utilities', () => {
   })
 
   it('should prioritize DATABASE_URL_OIDC over DATABASE_URL for runtime OIDC access', () => {
-    process.env.DATABASE_URL = 'mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256'
-    process.env.DATABASE_URL_OIDC = 'mongodb://firestore.goog:443/payload?authMechanism=MONGODB-OIDC'
+    process.env.DATABASE_URL =
+      'mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256'
+    process.env.DATABASE_URL_OIDC =
+      'mongodb://firestore.goog:443/payload?authMechanism=MONGODB-OIDC'
 
     expect(hasLiveDatabaseConfig()).toBe(true)
     expect(isDevEnvironment()).toBe(false)
@@ -57,12 +59,15 @@ describe('Database Configuration Utilities', () => {
   })
 
   it('should use DATABASE_URL (SCRAM in Cloud Build) when DATABASE_URL_OIDC is absent', () => {
-    process.env.DATABASE_URL = 'mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256'
+    process.env.DATABASE_URL =
+      'mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256'
 
     expect(hasLiveDatabaseConfig()).toBe(true)
     expect(isDevEnvironment()).toBe(false)
     expect(getDatabasePhase()).toBe('BUILD')
-    expect(getDatabaseUrl()).toBe('mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256')
+    expect(getDatabaseUrl()).toBe(
+      'mongodb://cloud-build:pass@firestore.goog:443/payload?authMechanism=SCRAM-SHA-256',
+    )
   })
 
   it('should fall back to DATABASE_URL_BUILD if DATABASE_URL is not set', () => {
@@ -97,7 +102,9 @@ describe('withFirebaseDb Adapter Wrapper', () => {
   })
 
   it('should apply Firestore compatibility options and autoIndex: false when URL contains firestore', () => {
-    const adapterObj = withFirebaseDb({ url: 'mongodb://inst.asia-southeast1.firestore.goog:443/payload' })
+    const adapterObj = withFirebaseDb({
+      url: 'mongodb://inst.asia-southeast1.firestore.goog:443/payload',
+    })
     const adapter = adapterObj.init({ payload: mockPayload }) as unknown as MongooseAdapter
 
     expect(adapter.ensureIndexes).toBe(false)

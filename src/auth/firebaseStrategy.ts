@@ -9,7 +9,11 @@ import { getAuth } from 'firebase-admin/auth'
 import { jwtVerify } from 'jose'
 
 import '../lib/firebase-admin.js'
-import { type DecodedFirebaseToken, isUserLocked, resolveFirebaseUser } from './resolveFirebaseUser.js'
+import {
+  type DecodedFirebaseToken,
+  isUserLocked,
+  resolveFirebaseUser,
+} from './resolveFirebaseUser.js'
 
 export type AuthStrategy = {
   authenticate: AuthStrategyFunction
@@ -74,16 +78,19 @@ export const createFirebaseStrategy = (
 
   const allowSSOSignup =
     typeof options === 'string'
-      ? (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' || process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1')
-      : (options.allowSSOSignup ?? (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' || process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'))
+      ? process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' ||
+        process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'
+      : (options.allowSSOSignup ??
+        (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' ||
+          process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'))
 
   const requireEmailVerified =
     typeof options === 'string'
-      ? (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
-          process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0')
+      ? process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
+        process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'
       : (options.requireEmailVerified ??
-          (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
-            process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'))
+        (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
+          process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'))
 
   return {
     name: 'firebase',

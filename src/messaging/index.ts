@@ -1,7 +1,4 @@
-export {
-  createDeviceTokensCollection,
-  type DeviceTokensCollectionOptions,
-} from './collections.js'
+export { createDeviceTokensCollection, type DeviceTokensCollectionOptions } from './collections.js'
 export {
   FCM_MULTICAST_LIMIT,
   FCM_TOPIC_MANAGEMENT_LIMIT,

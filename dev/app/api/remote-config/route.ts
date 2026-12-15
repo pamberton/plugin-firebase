@@ -6,8 +6,7 @@ const remoteConfigCache = createRemoteConfigServerCache({
     featuredLimit: 5,
     maintenanceMode: false,
   },
-  templateType:
-    process.env.FIREBASE_REMOTE_CONFIG_TEMPLATE_TYPE === 'client' ? 'client' : 'server',
+  templateType: process.env.FIREBASE_REMOTE_CONFIG_TEMPLATE_TYPE === 'client' ? 'client' : 'server',
   ttlMs: 60_000,
 })
 

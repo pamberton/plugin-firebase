@@ -297,10 +297,13 @@ describe('Firebase Remote Config helpers', () => {
       const fetchMock = vi
         .fn()
         .mockResolvedValueOnce(
-          new Response(JSON.stringify({ parameters: { oldFlag: { defaultValue: { value: '1' } } } }), {
-            headers: { etag: '"srv-etag-1"' },
-            status: 200,
-          }),
+          new Response(
+            JSON.stringify({ parameters: { oldFlag: { defaultValue: { value: '1' } } } }),
+            {
+              headers: { etag: '"srv-etag-1"' },
+              status: 200,
+            },
+          ),
         )
         .mockResolvedValueOnce(new Response(JSON.stringify({ parameters: {} }), { status: 200 }))
 
@@ -336,7 +339,9 @@ describe('Firebase Remote Config helpers', () => {
       // Initial publish when server template does not exist yet (404) uses If-Match: *
       const initFetchMock = vi
         .fn()
-        .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 404 } }), { status: 404 }))
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ error: { code: 404 } }), { status: 404 }),
+        )
         .mockResolvedValueOnce(new Response(JSON.stringify({ parameters: {} }), { status: 200 }))
 
       const initServerHook = createRemoteConfigGlobalHook({

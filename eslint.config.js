@@ -54,7 +54,6 @@ export default [
           maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 40,
           allowDefaultProject: ['*.js', '*.mjs', '*.spec.ts', '*.d.ts'],
         },
-        // projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },

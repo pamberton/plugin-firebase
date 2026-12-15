@@ -1,9 +1,9 @@
 import { queryNearestVectors } from '@pamberton/plugin-firebase/firestore'
 import { createHash } from 'node:crypto'
 
-const deterministicDemoEmbed = async (text: string): Promise<number[]> => {
+const deterministicDemoEmbed = (text: string): Promise<number[]> => {
   const hash = createHash('sha256').update(text).digest()
-  return Array.from({ length: 16 }, (_, idx) => (hash[idx] ?? 0) / 255)
+  return Promise.resolve(Array.from({ length: 16 }, (_, idx) => (hash[idx] ?? 0) / 255))
 }
 
 export async function POST(request: Request) {

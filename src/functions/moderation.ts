@@ -10,12 +10,7 @@ import { firebaseAdminApp } from '../lib/firebase-admin.js'
 import { postSignedMediaWebhook } from './webhook.js'
 
 export type ModerationLikelihood =
-  | 'LIKELY'
-  | 'POSSIBLE'
-  | 'UNKNOWN'
-  | 'UNLIKELY'
-  | 'VERY_LIKELY'
-  | 'VERY_UNLIKELY'
+  'LIKELY' | 'POSSIBLE' | 'UNKNOWN' | 'UNLIKELY' | 'VERY_LIKELY' | 'VERY_UNLIKELY'
 
 export type ModerationCategory = 'adult' | 'medical' | 'racy' | 'spoof' | 'violence'
 

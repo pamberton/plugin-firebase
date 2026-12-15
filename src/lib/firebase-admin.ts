@@ -6,10 +6,7 @@ const resolvedEnv = resolveFirebaseEnv()
 const projectId = resolvedEnv.projectId || 'demo-project'
 const storageBucket = resolvedEnv.storageBucket
 
-if (
-  process.env.USE_FIREBASE_EMULATOR === 'true' ||
-  projectId.startsWith('demo-')
-) {
+if (process.env.USE_FIREBASE_EMULATOR === 'true' || projectId.startsWith('demo-')) {
   if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'
   }

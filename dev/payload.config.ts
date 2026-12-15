@@ -1,10 +1,3 @@
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { createHash } from 'node:crypto'
-import path from 'path'
-import { buildConfig, slugField } from 'payload'
-import sharp from 'sharp'
-import { fileURLToPath } from 'url'
-
 import {
   createCloudTaskPayloadTask,
   createGcpLogger,
@@ -16,6 +9,13 @@ import {
 } from '@pamberton/plugin-firebase'
 import { withFirebaseDb } from '@pamberton/plugin-firebase/db'
 import { firebaseStorage } from '@pamberton/plugin-firebase/storage'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { createHash } from 'node:crypto'
+import path from 'path'
+import { buildConfig, slugField } from 'payload'
+import sharp from 'sharp'
+import { fileURLToPath } from 'url'
+
 import { testEmailAdapter } from './helpers/testEmailAdapter'
 import { seed } from './seed'
 
@@ -32,9 +32,9 @@ const storageBucket =
   process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
   resolvedFirebase.storageBucket
 
-const deterministicDemoEmbed = async (text: string): Promise<number[]> => {
+const deterministicDemoEmbed = (text: string): Promise<number[]> => {
   const hash = createHash('sha256').update(text).digest()
-  return Array.from({ length: 16 }, (_, idx) => (hash[idx] ?? 0) / 255)
+  return Promise.resolve(Array.from({ length: 16 }, (_, idx) => (hash[idx] ?? 0) / 255))
 }
 
 const vectorHooks =
@@ -46,17 +46,21 @@ const vectorHooks =
           slug: doc.slug,
           title: doc.title,
         }),
-        getText: (doc) => `${String(doc.title ?? '')}\n${String(doc.summary ?? '')}`.trim(),
+        getText: (doc) => {
+          const title = typeof doc.title === 'string' ? doc.title : ''
+          const summary = typeof doc.summary === 'string' ? doc.summary : ''
+          return `${title}\n${summary}`.trim()
+        },
         publishedOnly: true,
       })
     : undefined
 
 export default buildConfig({
   admin: {
-    user: 'users',
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    user: 'users',
   },
   collections: [
     {
@@ -154,12 +158,12 @@ export default buildConfig({
     {
       tasks: [
         createCloudTaskPayloadTask({
+          slug: 'dispatch-heavy-job',
           inputSchema: [
             { name: 'action', type: 'text', required: true },
             { name: 'payload', type: 'json' },
           ],
           queueName: process.env.FIREBASE_CLOUD_TASK_QUEUE || 'processHeavyJob',
-          slug: 'dispatch-heavy-job',
         }),
       ],
     },

@@ -126,11 +126,7 @@ export function defineAppHostingConfig(
   const projectId = options.projectId || 'your-firebase-project-id'
   const entries = new Map<string, AppHostingEnvEntry>()
 
-  const setVal = (
-    variable: string,
-    value: string,
-    availability?: AppHostingAvailability[],
-  ) => {
+  const setVal = (variable: string, value: string, availability?: AppHostingAvailability[]) => {
     upsertEnvEntry(entries, {
       ...(availability?.length ? { availability } : {}),
       value,
@@ -138,11 +134,7 @@ export function defineAppHostingConfig(
     })
   }
 
-  const setSecret = (
-    variable: string,
-    secret: string,
-    availability?: AppHostingAvailability[],
-  ) => {
+  const setSecret = (variable: string, secret: string, availability?: AppHostingAvailability[]) => {
     upsertEnvEntry(entries, {
       ...(availability?.length ? { availability } : {}),
       secret,
@@ -176,7 +168,10 @@ export function defineAppHostingConfig(
     setVal('FIREBASE_PROJECT_ID', projectId, ['BUILD', 'RUNTIME'])
     if (!options.useWebappConfigAutoInjection) {
       setVal('NEXT_PUBLIC_FIREBASE_PROJECT_ID', projectId, ['BUILD', 'RUNTIME'])
-      setVal('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', `${projectId}.firebaseapp.com`, ['BUILD', 'RUNTIME'])
+      setVal('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', `${projectId}.firebaseapp.com`, [
+        'BUILD',
+        'RUNTIME',
+      ])
       setVal('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET', `${projectId}.firebasestorage.app`, [
         'BUILD',
         'RUNTIME',
@@ -376,8 +371,7 @@ export function generateAppHostingYaml(
 ): string {
   const hasDefineOnlyOption = DEFINE_ONLY_OPTION_KEYS.some((key) => key in configOrOptions)
   const isAlreadyConfig =
-    !hasDefineOnlyOption &&
-    ('runConfig' in configOrOptions || Array.isArray(configOrOptions.env))
+    !hasDefineOnlyOption && ('runConfig' in configOrOptions || Array.isArray(configOrOptions.env))
 
   const config: AppHostingYamlConfig = isAlreadyConfig
     ? (configOrOptions as AppHostingYamlConfig)

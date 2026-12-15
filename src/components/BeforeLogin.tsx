@@ -179,13 +179,15 @@ export const BeforeLogin: React.FC<BeforeLoginProps> = ({
   providers,
   usersCollectionSlug,
 }) => {
-  const resolvedAuthMode = authMode ?? resolveEnvAuthMode(process.env.NEXT_PUBLIC_FIREBASE_AUTH_MODE)
+  const resolvedAuthMode =
+    authMode ?? resolveEnvAuthMode(process.env.NEXT_PUBLIC_FIREBASE_AUTH_MODE)
   const resolvedProviders =
     providers !== undefined
       ? providers
       : parseEnvProviders(process.env.NEXT_PUBLIC_FIREBASE_SSO_PROVIDERS)
   const resolvedDebugToken =
-    appCheckDebugToken ?? resolveEnvAppCheckDebugToken(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN)
+    appCheckDebugToken ??
+    resolveEnvAppCheckDebugToken(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN)
   const resolvedAppCheckProvider =
     appCheckProvider ??
     (process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_PROVIDER === 'recaptcha-enterprise'
@@ -202,8 +204,7 @@ export const BeforeLogin: React.FC<BeforeLoginProps> = ({
   const defaultProvider = activeProviders[0] || 'google'
 
   useEffect(() => {
-    const resolvedSiteKey =
-      appCheckSiteKey || process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY
+    const resolvedSiteKey = appCheckSiteKey || process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY
     if (resolvedSiteKey) {
       initFirebaseAppCheck({
         debugToken: resolvedDebugToken,
@@ -386,7 +387,9 @@ export const BeforeLogin: React.FC<BeforeLoginProps> = ({
               type="button"
             >
               {isProviderLoading ? renderSpinner() : renderProviderIcon(provider)}
-              <span>{isProviderLoading ? `Signing in with ${label}...` : `Sign in with ${label}`}</span>
+              <span>
+                {isProviderLoading ? `Signing in with ${label}...` : `Sign in with ${label}`}
+              </span>
             </button>
           )
         })}

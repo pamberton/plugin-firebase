@@ -5,22 +5,22 @@ import { devUser } from './helpers/credentials'
 export const seed = async (payload: Payload) => {
   const { totalDocs } = await payload.count({
     collection: 'users',
+    overrideAccess: true,
     where: {
       email: {
         equals: devUser.email,
       },
     },
-    overrideAccess: true,
   })
 
   if (!totalDocs) {
     await payload.create({
       collection: 'users',
-      data: devUser,
-      overrideAccess: true,
       context: {
         skipFirebaseSync: true,
       },
+      data: devUser,
+      overrideAccess: true,
     })
   }
 }

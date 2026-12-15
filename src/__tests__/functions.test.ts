@@ -68,7 +68,9 @@ describe('Gen 2 Image Resize, Moderation, and Webhook Kit', () => {
         .toBuffer()
 
       downloadMock.mockResolvedValueOnce([samplePng])
-      const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
 
       const processor = createImageResizeProcessor({
         callbackUrl: 'https://payload.example.com/api/media-callback',

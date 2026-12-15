@@ -74,7 +74,9 @@ import {
 describe('Firebase Storage Adapter & Plugin', () => {
   const originalEnv = { ...process.env }
   const mockCollection = { slug: 'media', upload: true } as unknown as CollectionConfig
-  const mockReq = { payload: { logger: { error: vi.fn(), info: vi.fn() } } } as unknown as PayloadRequest
+  const mockReq = {
+    payload: { logger: { error: vi.fn(), info: vi.fn() } },
+  } as unknown as PayloadRequest
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -355,9 +357,7 @@ describe('Firebase Storage Adapter & Plugin', () => {
       filename: 'cat.webp',
       prefix: 'avatars',
     })
-    expect(emulatorUrl).toBe(
-      'http://127.0.0.1:9199/v0/b/emu-bucket/o/avatars%2Fcat.webp?alt=media',
-    )
+    expect(emulatorUrl).toBe('http://127.0.0.1:9199/v0/b/emu-bucket/o/avatars%2Fcat.webp?alt=media')
     delete process.env.FIREBASE_STORAGE_EMULATOR_HOST
 
     const signedAdapter = createFirebaseStorageAdapter({

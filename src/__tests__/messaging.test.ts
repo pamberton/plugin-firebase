@@ -199,9 +199,13 @@ describe('Firebase Cloud Messaging helpers', () => {
 
       // Default access control restricts tokens to authenticated owners
       expect(col.access?.create?.({ req: {} as PayloadRequest })).toBe(false)
-      expect(col.access?.create?.({ req: { user: { id: 'u1' } } as unknown as PayloadRequest })).toBe(true)
+      expect(
+        col.access?.create?.({ req: { user: { id: 'u1' } } as unknown as PayloadRequest }),
+      ).toBe(true)
       expect(col.access?.read?.({ req: {} as PayloadRequest })).toBe(false)
-      expect(col.access?.read?.({ req: { user: { id: 'u1' } } as unknown as PayloadRequest })).toEqual({
+      expect(
+        col.access?.read?.({ req: { user: { id: 'u1' } } as unknown as PayloadRequest }),
+      ).toEqual({
         user: { equals: 'u1' },
       })
 
@@ -464,9 +468,11 @@ describe('Firebase Cloud Messaging helpers', () => {
         }),
       )
 
-      const updateSpy = vi.fn().mockImplementation(({ where }: { where: { token: { in: string[] } } }) =>
-        Promise.resolve({ docs: where.token.in.map((t) => ({ id: t })) }),
-      )
+      const updateSpy = vi
+        .fn()
+        .mockImplementation(({ where }: { where: { token: { in: string[] } } }) =>
+          Promise.resolve({ docs: where.token.in.map((t) => ({ id: t })) }),
+        )
 
       const task = createSendPushNotificationTask()
       const handler = task.handler as Exclude<typeof task.handler, string>

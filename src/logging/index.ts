@@ -56,7 +56,11 @@ export function createCronAccessHandler(options: CronAccessOptions = {}) {
   const secretEnvVar = options.secretEnvVar || 'CRON_SECRET'
   const allowUser = options.allowUser ?? true
 
-  return ({ req }: { req?: { headers?: Headers | Record<string, unknown>; user?: unknown } | PayloadRequest }): boolean => {
+  return ({
+    req,
+  }: {
+    req?: { headers?: Headers | Record<string, unknown>; user?: unknown } | PayloadRequest
+  }): boolean => {
     if (allowUser && req?.user) {
       return true
     }
@@ -66,7 +70,9 @@ export function createCronAccessHandler(options: CronAccessOptions = {}) {
       return false
     }
 
-    const headers = req?.headers as { authorization?: string; Authorization?: string; get?: (name: string) => null | string } | undefined
+    const headers = req?.headers as
+      | { authorization?: string; Authorization?: string; get?: (name: string) => null | string }
+      | undefined
     const authHeader =
       (typeof headers?.get === 'function' ? headers.get('authorization') : null) ||
       headers?.authorization ||

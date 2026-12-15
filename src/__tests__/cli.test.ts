@@ -72,7 +72,9 @@ describe('Template & App Hosting CLI', () => {
     const fnSrc = readFileSync(path.join(target, 'functions/src/index.ts'), 'utf8')
     expect(fnSrc).toContain('us-central1')
 
-    const parsedYaml = parseAppHostingYaml(readFileSync(path.join(target, 'apphosting.yaml'), 'utf8'))
+    const parsedYaml = parseAppHostingYaml(
+      readFileSync(path.join(target, 'apphosting.yaml'), 'utf8'),
+    )
     expect(parsedYaml.env?.some((e) => e.variable === 'DATABASE_URL_OIDC')).toBe(true)
     expect(existsSync(path.join(target, 'apphosting.emulator.yaml'))).toBe(true)
     expect(existsSync(path.join(target, 'compose.mongodb.yml'))).toBe(true)
@@ -113,7 +115,9 @@ describe('Template & App Hosting CLI', () => {
     const payloadCfg = readFileSync(path.join(target, 'src/payload.config.ts'), 'utf8')
     expect(payloadCfg).toContain('withFirebasePostgresDb()')
 
-    const parsedYaml = parseAppHostingYaml(readFileSync(path.join(target, 'apphosting.yaml'), 'utf8'))
+    const parsedYaml = parseAppHostingYaml(
+      readFileSync(path.join(target, 'apphosting.yaml'), 'utf8'),
+    )
     expect(parsedYaml.env?.some((e) => e.variable === 'DATABASE_URL_OIDC')).toBe(false)
   })
 

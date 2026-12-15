@@ -139,7 +139,10 @@ function parseFeaturesFlag(
           customClaims: { claimFields: ['role'], enabled: true, revokeTokensOnChange: true },
           deviceTokens: { enabled: true },
           firestoreProjections: { collections: ['posts'], publishedOnly: true, vectorSync: true },
-          jobs: { cloudTaskQueue: `locations/${region}/functions/processHeavyJob`, cronSecretName: 'CRON_SECRET' },
+          jobs: {
+            cloudTaskQueue: `locations/${region}/functions/processHeavyJob`,
+            cronSecretName: 'CRON_SECRET',
+          },
           mediaCallback: {
             allowedCollections: ['media'],
             enabled: true,
@@ -206,9 +209,7 @@ function parseFeaturesFlag(
     ...(selected.has('remote-config') || selected.has('remoteconfig')
       ? { remoteConfig: { globals: ['site-settings'], templateType: 'server' } }
       : {}),
-    ...(selected.has('storage')
-      ? { storage: { bucket: `${projectId}.firebasestorage.app` } }
-      : {}),
+    ...(selected.has('storage') ? { storage: { bucket: `${projectId}.firebasestorage.app` } } : {}),
   }
 }
 
@@ -478,13 +479,22 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
       }
     }
 
-    const dbSubpath = dbMode === 'postgres' ? '@pamberton/plugin-firebase/db/postgres' : '@pamberton/plugin-firebase/db'
+    const dbSubpath =
+      dbMode === 'postgres'
+        ? '@pamberton/plugin-firebase/db/postgres'
+        : '@pamberton/plugin-firebase/db'
     const dbHelper = dbMode === 'postgres' ? 'withFirebasePostgresDb' : 'withFirebaseDb'
 
     console.log('\nAdd these wrappers to your existing Payload project:')
-    console.log(`  1. next.config.mjs: wrap withFirebaseAppHosting(withPayload(nextConfig)) from "@pamberton/plugin-firebase/apphosting"`)
-    console.log(`  2. payload.config.ts: wrap db with ${dbHelper}() from "${dbSubpath}" and add firebasePlugin()`)
-    console.log(`  3. package.json: update "build" script to "next build && plugin-firebase prune:apphosting"`)
+    console.log(
+      `  1. next.config.mjs: wrap withFirebaseAppHosting(withPayload(nextConfig)) from "@pamberton/plugin-firebase/apphosting"`,
+    )
+    console.log(
+      `  2. payload.config.ts: wrap db with ${dbHelper}() from "${dbSubpath}" and add firebasePlugin()`,
+    )
+    console.log(
+      `  3. package.json: update "build" script to "next build && plugin-firebase prune:apphosting"`,
+    )
     return 0
   }
 

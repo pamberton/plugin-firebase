@@ -1,9 +1,5 @@
 /* eslint-disable no-console */
-import type {
-  CollectionAfterChangeHook,
-  CollectionBeforeChangeHook,
-  PayloadRequest,
-} from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 
 import { getAuth } from 'firebase-admin/auth'
 
@@ -171,10 +167,7 @@ const deepEqual = (a: unknown, b: unknown): boolean => {
   return true
 }
 
-const pickClaimFields = (
-  doc: FirebaseUserData,
-  claimFields: string[],
-): Record<string, unknown> => {
+const pickClaimFields = (doc: FirebaseUserData, claimFields: string[]): Record<string, unknown> => {
   const extracted: Record<string, unknown> = {}
   for (const field of claimFields) {
     if (doc[field] !== undefined) {
@@ -205,9 +198,7 @@ export function validateCustomClaims(claims: Record<string, unknown>): {
 } {
   for (const key of Object.keys(claims)) {
     if (RESERVED_CLAIMS_SET.has(key)) {
-      throw new Error(
-        `Custom claims cannot contain reserved Firebase Auth claim key "${key}".`,
-      )
+      throw new Error(`Custom claims cannot contain reserved Firebase Auth claim key "${key}".`)
     }
   }
 
@@ -315,9 +306,7 @@ export function createCustomClaimsSyncHook(
 
     let previousClaims: Record<string, unknown> | undefined
     const uidJustLinked =
-      operation === 'update' &&
-      Boolean(previousDoc) &&
-      previousDoc.firebaseUID !== doc.firebaseUID
+      operation === 'update' && Boolean(previousDoc) && previousDoc.firebaseUID !== doc.firebaseUID
 
     if (operation === 'update' && previousDoc && !preserveExistingClaims && !uidJustLinked) {
       const rawPrevClaims = await extractFromDoc(previousDoc, undefined)

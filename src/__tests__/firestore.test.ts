@@ -257,7 +257,9 @@ describe('Firestore projection & Vector RAG helpers', () => {
       expect(validateEmbeddingDimensions(maxVec)).toHaveLength(2048)
 
       const tooLarge = Array.from({ length: 2049 }, () => 0.5)
-      expect(() => validateEmbeddingDimensions(tooLarge)).toThrow('exceeding the Firestore maximum of 2048')
+      expect(() => validateEmbeddingDimensions(tooLarge)).toThrow(
+        'exceeding the Firestore maximum of 2048',
+      )
       expect(() => validateEmbeddingDimensions([])).toThrow('non-empty array')
       expect(() => validateEmbeddingDimensions([0.1, Number.NaN])).toThrow('non-finite value')
     })

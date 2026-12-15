@@ -76,9 +76,7 @@ describe('Custom Claims RBAC (customClaims)', () => {
       const expectedBytes = Buffer.byteLength(JSON.stringify(claims), 'utf8')
 
       expect(expectedBytes).toBeGreaterThan(1000)
-      expect(() => validateCustomClaims(claims)).toThrow(
-        new RegExp(`${expectedBytes}.*1000`),
-      )
+      expect(() => validateCustomClaims(claims)).toThrow(new RegExp(`${expectedBytes}.*1000`))
     })
   })
 

@@ -270,7 +270,11 @@ export function loadAppHostingEnv(options: LoadAppHostingEnvOptions = {}): LoadA
   const missingSecrets: string[] = []
 
   for (const entry of mergedEnv.values()) {
-    if (options.phase && entry.availability?.length && !entry.availability.includes(options.phase)) {
+    if (
+      options.phase &&
+      entry.availability?.length &&
+      !entry.availability.includes(options.phase)
+    ) {
       continue
     }
 

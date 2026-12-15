@@ -48,9 +48,7 @@ function toPosixRelative(workspaceRoot: string, target: string): string {
 /**
  * Returns `true` when running inside a Firebase App Hosting Cloud Build (`FIREBASE_APP_HOSTING=1`).
  */
-export function isAppHostingBuild(
-  env: Record<string, string | undefined> = process.env,
-): boolean {
+export function isAppHostingBuild(env: Record<string, string | undefined> = process.env): boolean {
   return env.FIREBASE_APP_HOSTING === '1'
 }
 

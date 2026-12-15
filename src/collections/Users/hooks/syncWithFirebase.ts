@@ -1,5 +1,10 @@
 /* eslint-disable no-console */
-import type { CollectionAfterDeleteHook, CollectionBeforeChangeHook, PayloadRequest, TypeWithID } from 'payload'
+import type {
+  CollectionAfterDeleteHook,
+  CollectionBeforeChangeHook,
+  PayloadRequest,
+  TypeWithID,
+} from 'payload'
 
 import { getAuth } from 'firebase-admin/auth'
 

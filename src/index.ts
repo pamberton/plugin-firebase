@@ -174,8 +174,7 @@ const resolveMediaCallbackFromEnv = (): MediaCallbackEndpointOptions | undefined
 }
 
 const resolveFirestoreProjectionsFromEnv = ():
-  | Record<string, FirestoreProjectionOptions>
-  | undefined => {
+  Record<string, FirestoreProjectionOptions> | undefined => {
   const slugs = parseEnvList(process.env.FIREBASE_FIRESTORE_PROJECTIONS)
   if (!slugs) {
     return undefined
@@ -192,7 +191,8 @@ const resolveFirestoreProjectionsFromEnv = ():
   return result
 }
 
-const resolveRemoteConfigGlobalsFromEnv = (): Record<string, RemoteConfigGlobalOptions> | undefined => {
+const resolveRemoteConfigGlobalsFromEnv = ():
+  Record<string, RemoteConfigGlobalOptions> | undefined => {
   const slugs = parseEnvList(process.env.FIREBASE_REMOTE_CONFIG_GLOBALS)
   if (!slugs) {
     return undefined
@@ -240,11 +240,13 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
 
     const disabled =
       optDisabled ??
-      (process.env.FIREBASE_PLUGIN_DISABLED === 'true' || process.env.FIREBASE_PLUGIN_DISABLED === '1')
+      (process.env.FIREBASE_PLUGIN_DISABLED === 'true' ||
+        process.env.FIREBASE_PLUGIN_DISABLED === '1')
 
     const allowSSOSignup =
       optAllowSSOSignup ??
-      (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' || process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1')
+      (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' ||
+        process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1')
 
     const requireEmailVerified =
       optRequireEmailVerified ??
@@ -356,15 +358,9 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
         beforeUserChange,
         ...(hooks.beforeChange || []),
       ]
-      hooks.afterDelete = [
-        afterUserDelete,
-        ...(hooks.afterDelete || []),
-      ]
+      hooks.afterDelete = [afterUserDelete, ...(hooks.afterDelete || [])]
       if (customClaims) {
-        hooks.afterChange = [
-          ...(hooks.afterChange || []),
-          createCustomClaimsSyncHook(customClaims),
-        ]
+        hooks.afterChange = [...(hooks.afterChange || []), createCustomClaimsSyncHook(customClaims)]
       }
       if (projectionOpts) {
         const projectionHooks = createFirestoreProjectionHooks({
@@ -372,7 +368,7 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
           ...projectionOpts,
         })
         hooks.afterChange = [...(hooks.afterChange || []), projectionHooks.afterChange]
-        hooks.afterDelete = [...hooks.afterDelete || [], projectionHooks.afterDelete]
+        hooks.afterDelete = [...(hooks.afterDelete || []), projectionHooks.afterDelete]
       }
 
       // Add collection endpoint
@@ -477,9 +473,7 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
         : []
 
     const packageName =
-      optPackageName ||
-      process.env.FIREBASE_PLUGIN_PACKAGE_NAME ||
-      '@pamberton/plugin-firebase'
+      optPackageName || process.env.FIREBASE_PLUGIN_PACKAGE_NAME || '@pamberton/plugin-firebase'
     const componentPath = `${packageName}/client#BeforeLogin`
     const customHeaderName =
       appCheck?.enabled && appCheck.protectFirebaseLogin !== false && appCheck.headerName
@@ -488,7 +482,9 @@ const baseFirebasePlugin = definePlugin<FirebasePluginConfig>({
     const alreadyRegistered = beforeLogin.some((entry) =>
       typeof entry === 'string'
         ? entry === componentPath
-        : Boolean(entry && typeof entry === 'object' && 'path' in entry && entry.path === componentPath),
+        : Boolean(
+            entry && typeof entry === 'object' && 'path' in entry && entry.path === componentPath,
+          ),
     )
     if (!alreadyRegistered) {
       beforeLogin.push(

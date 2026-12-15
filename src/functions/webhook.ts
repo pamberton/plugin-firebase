@@ -342,10 +342,7 @@ export function createMediaCallbackEndpoint(
       let docs: Record<string, unknown>[] = []
       if (effectivePrefix) {
         const prefixWhere: Where = {
-          and: [
-            { filename: { equals: lookupFilename } },
-            { prefix: { equals: effectivePrefix } },
-          ],
+          and: [{ filename: { equals: lookupFilename } }, { prefix: { equals: effectivePrefix } }],
         }
         const prefixResult = await req.payload.find({
           collection: collectionSlug,

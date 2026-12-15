@@ -8,7 +8,10 @@ import {
   findUnsupportedFirestoreOperators,
   UNSUPPORTED_FIRESTORE_MONGO_OPERATORS,
 } from '../db/firestoreGuard.js'
-import { getPostgresConnectionConfig, withFirebasePostgresDb } from '../db/withFirebasePostgresDb.js'
+import {
+  getPostgresConnectionConfig,
+  withFirebasePostgresDb,
+} from '../db/withFirebasePostgresDb.js'
 
 describe('Cloud SQL PostgreSQL Database Utilities', () => {
   const originalEnv = { ...process.env }
@@ -95,7 +98,9 @@ describe('Cloud SQL PostgreSQL Database Utilities', () => {
         url: 'postgresql://user:pass@postgres.internal:5432/app',
       })
       expect(explicitRemoteUrl.host).toBeUndefined()
-      expect(explicitRemoteUrl.connectionString).toBe('postgresql://user:pass@postgres.internal:5432/app')
+      expect(explicitRemoteUrl.connectionString).toBe(
+        'postgresql://user:pass@postgres.internal:5432/app',
+      )
     })
 
     it('omits connectionString and extracts user/password/database when Cloud SQL socket host is active', () => {

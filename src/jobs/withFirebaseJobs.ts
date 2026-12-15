@@ -1,6 +1,9 @@
 import type { Config } from 'payload'
 
-import { type CloudSchedulerAccessOptions, createCloudSchedulerAccessHandler } from './oidcAccess.js'
+import {
+  type CloudSchedulerAccessOptions,
+  createCloudSchedulerAccessHandler,
+} from './oidcAccess.js'
 
 export interface FirebaseJobsOptions {
   /**
@@ -30,9 +33,9 @@ export interface FirebaseJobsOptions {
 export function isServerlessRuntime(): boolean {
   return Boolean(
     process.env.K_SERVICE ||
-      process.env.FUNCTION_TARGET ||
-      process.env.FIREBASE_APP_HOSTING ||
-      process.env.CLOUD_RUN_JOB,
+    process.env.FUNCTION_TARGET ||
+    process.env.FIREBASE_APP_HOSTING ||
+    process.env.CLOUD_RUN_JOB,
   )
 }
 
@@ -61,8 +64,7 @@ export function withFirebaseJobs(
   }
 
   const shouldAttachAccess =
-    options.overrideAccess === true ||
-    (!jobsConfig.access?.run && options.overrideAccess !== false)
+    options.overrideAccess === true || (!jobsConfig.access?.run && options.overrideAccess !== false)
 
   if (shouldAttachAccess) {
     const schedulerAccess = options.schedulerAccess

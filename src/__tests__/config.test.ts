@@ -25,13 +25,19 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     const pluginInstance = firebasePlugin()
     const resultConfig = pluginInstance(mockConfig) as Config
 
-    const userCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'users')
-    const hasEndpoint = Array.isArray(userCollection?.endpoints) && userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
+    const userCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'users',
+    )
+    const hasEndpoint =
+      Array.isArray(userCollection?.endpoints) &&
+      userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
     expect(hasEndpoint).toBe(true)
 
     const firebaseUidField = userCollection?.fields?.find(
       (f: Field) => 'name' in f && f.name === 'firebaseUID',
-    ) as { access?: { create?: (args?: unknown) => boolean; update?: (args?: unknown) => boolean } } | undefined
+    ) as
+      | { access?: { create?: (args?: unknown) => boolean; update?: (args?: unknown) => boolean } }
+      | undefined
     expect(firebaseUidField?.access?.create?.()).toBe(false)
     expect(firebaseUidField?.access?.update?.()).toBe(false)
   })
@@ -42,10 +48,16 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     const mockConfig = { collections: [{ slug: 'custom_users', fields: [] }] } as unknown as Config
     const resultConfig = firebasePlugin()(mockConfig) as Config
 
-    const userCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'custom_users')
+    const userCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'custom_users',
+    )
     expect(userCollection).toBeDefined()
-    expect(userCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID')).toBe(true)
-    const hasEndpoint = Array.isArray(userCollection?.endpoints) && userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
+    expect(
+      userCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID'),
+    ).toBe(true)
+    const hasEndpoint =
+      Array.isArray(userCollection?.endpoints) &&
+      userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
     expect(hasEndpoint).toBe(true)
   })
 
@@ -55,11 +67,17 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     const mockConfig = { collections: [{ slug: 'users', fields: [] }] } as unknown as Config
     const resultConfig = firebasePlugin()(mockConfig) as Config
 
-    const userCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'users')
+    const userCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'users',
+    )
     // Schema field firebaseUID should still be added
-    expect(userCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID')).toBe(true)
+    expect(
+      userCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID'),
+    ).toBe(true)
     // Hooks, endpoints, strategies should be disabled
-    expect(typeof userCollection?.auth === 'object' ? userCollection.auth?.strategies : undefined).toBeUndefined()
+    expect(
+      typeof userCollection?.auth === 'object' ? userCollection.auth?.strategies : undefined,
+    ).toBeUndefined()
     expect(userCollection?.endpoints).toBeUndefined()
   })
 
@@ -67,15 +85,21 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     process.env.FIREBASE_ALLOW_SSO_SIGNUP = 'false'
     process.env.FIREBASE_USERS_COLLECTION_SLUG = 'env_users'
 
-    const mockConfig = { collections: [{ slug: 'explicit_users', fields: [] }] } as unknown as Config
+    const mockConfig = {
+      collections: [{ slug: 'explicit_users', fields: [] }],
+    } as unknown as Config
     const resultConfig = firebasePlugin({
       allowSSOSignup: true,
       usersCollectionSlug: 'explicit_users',
     })(mockConfig) as Config
 
-    const userCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'explicit_users')
+    const userCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'explicit_users',
+    )
     expect(userCollection).toBeDefined()
-    const hasEndpoint = Array.isArray(userCollection?.endpoints) && userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
+    const hasEndpoint =
+      Array.isArray(userCollection?.endpoints) &&
+      userCollection.endpoints.some((e: Endpoint) => e.path === '/firebase-login')
     expect(hasEndpoint).toBe(true)
   })
 
@@ -171,8 +195,12 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     } as unknown as Config
 
     const resultConfig = firebasePlugin()(mockConfig) as Config
-    const adminCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'admins')
-    expect(adminCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID')).toBe(true)
+    const adminCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'admins',
+    )
+    expect(
+      adminCollection?.fields?.some((f: Field) => 'name' in f && f.name === 'firebaseUID'),
+    ).toBe(true)
   })
 
   it('should detect existing firebaseUID and name fields inside layout containers (row, tabs)', () => {
@@ -194,7 +222,9 @@ describe('Firebase Plugin Configuration Environment Variables & Advanced API', (
     } as unknown as Config
 
     const resultConfig = firebasePlugin()(mockConfig) as Config
-    const userCollection = resultConfig.collections?.find((c: CollectionConfig) => c.slug === 'users')
+    const userCollection = resultConfig.collections?.find(
+      (c: CollectionConfig) => c.slug === 'users',
+    )
     // Should not duplicate firebaseUID at top level since it already exists inside the row
     expect(userCollection?.fields?.length).toBe(1)
     expect(userCollection?.admin?.defaultColumns).toEqual(['name', 'email', 'firebaseUID'])
@@ -476,7 +506,9 @@ describe('Extended Firebase Plugin Orchestration Options', () => {
     const settingsGlobal = resultConfig.globals?.find((g) => g.slug === 'settings')
     expect(settingsGlobal?.hooks?.afterChange?.length).toBe(1)
 
-    const mediaCallbackEp = resultConfig.endpoints?.find((e) => e.path === '/firebase/media-callback')
+    const mediaCallbackEp = resultConfig.endpoints?.find(
+      (e) => e.path === '/firebase/media-callback',
+    )
     expect(mediaCallbackEp).toBeDefined()
     expect(mediaCallbackEp?.method).toBe('post')
   })
@@ -543,6 +575,8 @@ describe('Extended Firebase Plugin Orchestration Options', () => {
     const disabledDeviceTokensConfig = firebasePlugin({ deviceTokens: false })({
       collections: [{ slug: 'users', fields: [] }],
     } as unknown as Config) as Config
-    expect(disabledDeviceTokensConfig.collections?.some((c) => c.slug === 'push-devices')).toBe(false)
+    expect(disabledDeviceTokensConfig.collections?.some((c) => c.slug === 'push-devices')).toBe(
+      false,
+    )
   })
 })

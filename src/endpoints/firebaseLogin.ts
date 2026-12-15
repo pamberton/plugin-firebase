@@ -36,16 +36,19 @@ export const firebaseLoginEndpoint = (
 
   const allowSSOSignup =
     typeof options === 'string'
-      ? (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' || process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1')
-      : (options.allowSSOSignup ?? (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' || process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'))
+      ? process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' ||
+        process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'
+      : (options.allowSSOSignup ??
+        (process.env.FIREBASE_ALLOW_SSO_SIGNUP === 'true' ||
+          process.env.FIREBASE_ALLOW_SSO_SIGNUP === '1'))
 
   const requireEmailVerified =
     typeof options === 'string'
-      ? (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
-          process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0')
+      ? process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
+        process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'
       : (options.requireEmailVerified ??
-          (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
-            process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'))
+        (process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== 'false' &&
+          process.env.FIREBASE_REQUIRE_EMAIL_VERIFIED !== '0'))
 
   return async (req: PayloadRequest): Promise<Response> => {
     try {
