@@ -173,7 +173,7 @@
     "@types/react-dom": "19.3.0",
     "copyfiles": "2.4.1",
     "cross-env": "^10.1.0",
-    "eslint": "^10.17.0",
+    "eslint": "^9.39.5",
     "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
     "graphql": "^17.1.0",
@@ -185,7 +185,7 @@
     "rimraf": "6.1.4",
     "sharp": "0.35.6",
     "tsx": "^4.23.15",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
     "vite-tsconfig-paths": "6.1.1",
     "vitest": "5.1.2"
   },
