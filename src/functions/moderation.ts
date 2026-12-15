@@ -121,7 +121,16 @@ async function resolveGcpAccessToken(options?: CloudVisionModeratorOptions): Pro
   }
 
   const app = options?.app ?? firebaseAdminApp
-  const credential = app.options.credential ?? applicationDefault()
+  const hasAdcEnv = Boolean(
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    process.env.K_SERVICE ||
+    process.env.FUNCTION_TARGET ||
+    process.env.GCE_METADATA_HOST,
+  )
+  const credential =
+    options?.app || !options?.fetchImpl || hasAdcEnv
+      ? (app.options.credential ?? applicationDefault())
+      : undefined
   try {
     if (credential && typeof credential.getAccessToken === 'function') {
       const tokenResult = await credential.getAccessToken()
